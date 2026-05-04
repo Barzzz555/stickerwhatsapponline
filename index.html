@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Buat Sticker WhatsApp Online Gratis + Meme Generator By Barzzx</title>
+
+<meta name="description" content="Website untuk membuat sticker WhatsApp dari gambar secara online. Bisa tambah teks meme, drag posisi, dan download WebP siap pakai. Gratis tanpa aplikasi.">
+
+<meta name="keywords" content="sticker whatsapp, buat sticker wa online, convert webp, meme generator, sticker maker">
+
+<meta name="robots" content="index, follow">
+
+<meta property="og:title" content="Buat Sticker WhatsApp Online">
+<meta property="og:description" content="Convert gambar jadi sticker WA + tambah teks meme langsung di browser.">
+<meta property="og:type" content="website">
+
+<style>
+body{
+  background:#0f172a;
+  color:#fff;
+  font-family:sans-serif;
+  text-align:center;
+  padding:20px;
+}
+.container{
+  max-width:400px;
+  margin:auto;
+  background:#1e293b;
+  padding:20px;
+  border-radius:15px;
+}
+input{
+  width:90%;
+  margin:8px 0;
+  padding:8px;
+  border-radius:8px;
+  border:none;
+}
+button{
+  background:#22c55e;
+  border:none;
+  padding:10px 20px;
+  color:#fff;
+  border-radius:10px;
+  cursor:pointer;
+  margin:5px;
+}
+canvas{
+  margin-top:15px;
+  max-width:100%;
+  border-radius:10px;
+  touch-action:none;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <h2>Sticker By Barzzx</h2>
+
+  <input type="file" id="upload" accept="image/*"><br>
+  <input type="text" id="topText" placeholder="Teks atas">
+  <input type="text" id="bottomText" placeholder="Teks bawah">
+
+  <button onclick="convert()">Generate</button>
+  <button onclick="download()">Download</button>
+  <button onclick="shareWA()">Share WA</button>
+
+  <canvas id="canvas"></canvas>
+</div>
+
+<script>
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+canvas.width = 512;
+canvas.height = 512;
+
+let img = new Image();
+
+let topY = 60;
+let bottomY = 460;
+let dragging = null;
+
+function draw(){
+  ctx.clearRect(0,0,512,512);
+
+  if(img.src){
+    let ratio = Math.min(512/img.width,512/img.height);
+    let w = img.width*ratio;
+    let h = img.height*ratio;
+    let x = (512-w)/2;
+    let y = (512-h)/2;
+    ctx.drawImage(img,x,y,w,h);
+  }
+
+  drawText(document.getElementById("topText").value, topY);
+  drawText(document.getElementById("bottomText").value, bottomY);
+}
+
+function drawText(text,y){
+  if(!text) return;
+  ctx.font="40px Impact";
+  ctx.fillStyle="white";
+  ctx.strokeStyle="black";
+  ctx.lineWidth=3;
+  ctx.textAlign="center";
+
+  ctx.strokeText(text.toUpperCase(),256,y);
+  ctx.fillText(text.toUpperCase(),256,y);
+}
+
+document.getElementById("upload").onchange = e=>{
+  const file = e.target.files[0];
+  const reader = new FileReader();
+  reader.onload = ev=>{
+    img.src = ev.target.result;
+  }
+  reader.readAsDataURL(file);
+}
+
+img.onload = draw;
+
+canvas.addEventListener("mousedown",e=>{
+  const y = e.offsetY;
+  if(Math.abs(y-topY)<30) dragging="top";
+  else if(Math.abs(y-bottomY)<30) dragging="bottom";
+});
+
+canvas.addEventListener("mousemove",e=>{
+  if(!dragging) return;
+  if(dragging==="top") topY=e.offsetY;
+  if(dragging==="bottom") bottomY=e.offsetY;
+  draw();
+});
+
+canvas.addEventListener("mouseup",()=>dragging=null);
+canvas.addEventListener("touchstart",e=>{
+  const y = e.touches[0].clientY - canvas.getBoundingClientRect().top;
+  if(Math.abs(y-topY)<30) dragging="top";
+  else if(Math.abs(y-bottomY)<30) dragging="bottom";
+});
+
+canvas.addEventListener("touchmove",e=>{
+  if(!dragging) return;
+  const y = e.touches[0].clientY - canvas.getBoundingClientRect().top;
+  if(dragging==="top") topY=y;
+  if(dragging==="bottom") bottomY=y;
+  draw();
+});
+
+canvas.addEventListener("touchend",()=>dragging=null);
+
+function convert(){
+  draw();
+}
+
+function download(){
+  canvas.toBlob(blob=>{
+    const a=document.createElement("a");
+    a.href=URL.createObjectURL(blob);
+    a.download="sticker.webp";
+    a.click();
+  },"image/webp");
+}
+
+function shareWA(){
+  canvas.toBlob(blob=>{
+    const file = new File([blob], "sticker.webp", {type:"image/webp"});
+    
+    if(navigator.share){
+      navigator.share({
+        files:[file],
+        title:"barzz",
+        text:"barzzxploit"
+      });
+    }else{
+      alert("Browser tidak support share langsung 😢");
+    }
+  },"image/webp");
+}
+</script>
+
+</body>
+</html>
